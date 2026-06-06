@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "736866848025",
+    "project_id": "projeto-topa",
+    "storage_bucket": "projeto-topa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:736866848025:android:4267b8360c3a09dc754988",
+        "android_client_info": {
+          "package_name": "com.example.projeto_ong"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB1c4cOEFJI6220qmlH9xJtQT3SZH4i-P0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

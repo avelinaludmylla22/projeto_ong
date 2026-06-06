@@ -1,211 +1,130 @@
 import 'package:flutter/material.dart';
+import 'animais_screen.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final TextEditingController emailController =
+    TextEditingController();
+
+final TextEditingController senhaController =
+    TextEditingController();
+
+   bool esconderSenha = true;
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xffF5F7FA),
+      backgroundColor: Color(0xFFF3EEF6),
 
       body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(25),
+        child: Padding(
+          padding: EdgeInsets.all(30),
 
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
 
             children: [
 
-              const Icon(
+              Icon(
                 Icons.pets,
                 size: 100,
                 color: Colors.green,
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: 30),
 
-              const Text(
+              Text(
                 'Bem-vindo!',
                 style: TextStyle(
-                  fontSize: 36,
+                  fontSize: 34,
                   fontWeight: FontWeight.bold,
                 ),
               ),
 
-              const SizedBox(height: 10),
-
-              const Text(
-                'Ajude animais a encontrarem um lar ❤️',
-                style: TextStyle(
-                  fontSize: 18,
-                  color: Colors.black54,
-                ),
-              ),
-
-              const SizedBox(height: 40),
+              SizedBox(height: 20),
 
               TextField(
+                controller: emailController,
                 decoration: InputDecoration(
                   labelText: 'E-mail',
-                  prefixIcon: const Icon(Icons.email),
-
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(15),
-                  ),
                 ),
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
 
               TextField(
-                obscureText: true,
+  controller: senhaController,
+  obscureText: esconderSenha,
 
-                decoration: InputDecoration(
-                  labelText: 'Senha',
-                  prefixIcon: const Icon(Icons.lock),
+  decoration: InputDecoration(
+    labelText: 'Senha',
 
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                ),
-              ),
+    suffixIcon: IconButton(
+      icon: Icon(
+        esconderSenha
+            ? Icons.visibility
+            : Icons.visibility_off,
+      ),
 
-              const SizedBox(height: 30),
+      onPressed: () {
+        setState(() {
+          esconderSenha = !esconderSenha;
+        });
+      },
+    ),
+  ),
+),
 
-              SizedBox(
-                width: double.infinity,
+              SizedBox(height: 30),
 
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xff3949AB),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 18),
+              ElevatedButton(
+              onPressed: () {
 
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                  ),
+    if (
+      emailController.text.trim().isEmpty ||
+      senhaController.text.trim().isEmpty
+    ) {
 
-                  onPressed: () {
-  showDialog(
-    context: context,
-    builder: (context) {
-      return AlertDialog(
-        title: const Text('Cadastro'),
-        content: const Text(
-          'Tela de cadastro em desenvolvimento.',
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Preencha todos os campos'),
         ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            child: const Text('Fechar'),
-          ),
-        ],
       );
-    },
+
+      return;
+    }
+      if (
+  emailController.text.trim() != 'admin@ong.com' ||
+  senhaController.text.trim() != '123456'
+) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('E-mail ou senha inválidos'),
+    ),
   );
-},
 
-                  child: const Text(
-                    'Entrar',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              TextButton(
-                onPressed: () {},
-
-                child: const Text(
-                  'Criar conta',
-                  style: TextStyle(
-                    color: Colors.indigo,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  return;
 }
-class CadastroScreen extends StatelessWidget {
-  const CadastroScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Cadastro'),
-      ),
-
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-
-        child: Column(
-          children: [
-
-            TextField(
-              decoration: InputDecoration(
-                labelText: 'Nome',
-
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            TextField(
-              decoration: InputDecoration(
-                labelText: 'E-mail',
-
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            TextField(
-              obscureText: true,
-
-              decoration: InputDecoration(
-                labelText: 'Senha',
-
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 30),
-
-            SizedBox(
-              width: double.infinity,
-
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-
-                child: const Text('Cadastrar'),
-              ),
-            ),
-          ],
-        ),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const AnimaisScreen(),
       ),
     );
-  }
+  },
+
+  child: const Text('Entrar'),
+), // ElevatedButton
+
+], // children
+), // Column
+), // Padding
+), // Center
+); // Scaffold
+}
+
 }
