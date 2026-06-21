@@ -1,9 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'cadastro_animal_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'detalhes_screen.dart';
+import 'login_screen.dart';
 List<Map<String, dynamic>> usuarios = [];
 
 class AnimaisScreen extends StatefulWidget {
@@ -24,9 +26,18 @@ class _AnimaisScreenState extends State<AnimaisScreen> {
     IconButton(
       icon: const Icon(Icons.logout),
 
-      onPressed: () {
-        Navigator.pop(context);
-      },
+      onPressed: () async {
+await FirebaseAuth.instance.signOut();
+
+if (mounted) {
+Navigator.pushReplacement(
+context,
+MaterialPageRoute(
+builder: (_) => const LoginScreen(),
+),
+);
+}
+},
     ),
   ],
 ),
@@ -325,26 +336,15 @@ size: 20,
 
 onPressed: () async {
 
-showDialog(context: context,
-builder:(context) =>  AlertDialog(
-
-title: Text('Editar'),
-
-content: Text(
-'Função de editar em desenvolvimento',
+Navigator.push(
+context,
+MaterialPageRoute(
+builder: (context) => CadastroAnimalScreen(animal: {
+  ...animal,
+  'id': snapshot.data!.docs[index].id,
+},
 ),
-
-actions: [
-  TextButton(
-    onPressed: () {
-      Navigator.pop(context);
-    },
-    child: const Text('Fechar'),
-  ),
-],
-
 ),
-
 );
 
 },
@@ -391,18 +391,20 @@ actions: [
 ), // fecha Expanded
 ], // fecha children
 ), // fecha Column
-floatingActionButton: FloatingActionButton(
-  onPressed: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const CadastroAnimalScreen(),
-      ),
-    );
-  },
-
-  child: const Icon(Icons.add),
+floatingActionButton:
+FirebaseAuth.instance.currentUser?.email == 'admin@ong.com'
+? FloatingActionButton(
+onPressed: () {
+Navigator.push(
+context,
+MaterialPageRoute(
+builder: (_) => const CadastroAnimalScreen(),
 ),
+);
+},
+child: const Icon(Icons.add),
+)
+: null,
 
 );
 }

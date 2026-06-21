@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'animais_screen.dart';
+import 'cadastro_usuario_screen.dart';
+
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -82,7 +85,7 @@ final TextEditingController senhaController =
               SizedBox(height: 30),
 
               ElevatedButton(
-              onPressed: () {
+              onPressed: ()  async{
 
     if (
       emailController.text.trim().isEmpty ||
@@ -97,10 +100,12 @@ final TextEditingController senhaController =
 
       return;
     }
-      if (
-  emailController.text.trim() != 'admin@ong.com' ||
-  senhaController.text.trim() != '123456'
-) {
+    try {
+  await FirebaseAuth.instance.signInWithEmailAndPassword(
+    email: emailController.text.trim(),
+    password: senhaController.text.trim(),
+  );
+} on FirebaseAuthException catch (e) {
   ScaffoldMessenger.of(context).showSnackBar(
     const SnackBar(
       content: Text('E-mail ou senha inválidos'),
@@ -109,17 +114,28 @@ final TextEditingController senhaController =
 
   return;
 }
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const AnimaisScreen(),
-      ),
-    );
+
+Navigator.pushReplacement(
+  context,
+  MaterialPageRoute(
+    builder: (_) => const AnimaisScreen(),
+  ),
+);
   },
 
   child: const Text('Entrar'),
 ), // ElevatedButton
-
+TextButton(
+  onPressed: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>  CadastroUsuarioScreen(),
+      ),
+    );
+  },
+  child: const Text('Criar conta'),
+),
 ], // children
 ), // Column
 ), // Padding

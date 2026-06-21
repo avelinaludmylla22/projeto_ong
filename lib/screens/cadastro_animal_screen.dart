@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
-import 'animais_screen.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'animais_screen.dart';
 class CadastroAnimalScreen extends StatefulWidget {
-  const CadastroAnimalScreen({super.key});
+
+final dynamic animal;
+
+const CadastroAnimalScreen({
+super.key,
+this.animal,
+});
 
   @override
   State<CadastroAnimalScreen> createState() =>
@@ -22,7 +29,27 @@ class _CadastroAnimalScreenState
   File? imagemAnimal;
 
 final ImagePicker picker = ImagePicker();
+ @override
+void initState() {
+super.initState();
 
+if (widget.animal != null) {
+
+nomeController.text =
+widget.animal['nome'] ?? '';
+
+idadeController.text =
+widget.animal['idade'].toString();
+
+porteController.text =
+widget.animal['porte'] ?? '';
+
+descricaoController.text =
+widget.animal['descricao'] ?? '';
+
+}
+
+}
 Future<void> escolherImagem() async {
   final XFile? imagem =
       await picker.pickImage(
@@ -38,6 +65,19 @@ Future<void> escolherImagem() async {
 }
   @override
   Widget build(BuildContext context) {
+    final usuario = FirebaseAuth.instance.currentUser;
+
+final admin = usuario?.email == 'admin@ong.com';
+
+if (!admin) {
+  return Scaffold(
+    body: Center(
+      child: Text(
+        'Somente administradores podem cadastrar animais',
+      ),
+    ),
+  );
+}
     return Scaffold(
       appBar: AppBar(
         title: const Text('Cadastrar animal'),
@@ -114,15 +154,52 @@ if (imagemAnimal != null)
 
   return;
 }
-      await FirebaseFirestore.instance
-     .collection('animais')
-      .add({
-  'nome': nomeController.text,
-  'idade': idadeController.text,
-  'porte': porteController.text,
-  'descricao': descricaoController.text,
-  'foto': imagemAnimal?.path,
+      if (widget.animal != null) {
+     try {
+  await FirebaseFirestore.instance
+      .collection('animais')
+      .doc(widget.animal['id'].toString())
+      .update({
+    'nome': nomeController.text,
+    'idade': idadeController.text,
+    'porte': porteController.text,
+    'descricao': descricaoController.text,
+    'foto': imagemAnimal?.path,
+  });
+print('SALVOU');
+print(FirebaseAuth.instance.currentUser?.email);
+  if (mounted) {
+  Navigator.pushReplacement(
+  context,
+  MaterialPageRoute(
+    builder: (context) => AnimaisScreen(),
+  ),
+);
+}
+
+} catch (e) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text('Erro: $e'),
+    ),
+  );
+}
+
+} else {
+
+await FirebaseFirestore.instance
+.collection('animais')
+.add({
+
+'nome': nomeController.text,
+'idade': idadeController.text,
+'porte': porteController.text,
+'descricao': descricaoController.text,
+'foto': imagemAnimal?.path,
+
 });
+
+}
 
                 
               Navigator.pop(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'animais_screen.dart';
 
 class CadastroScreen extends StatefulWidget {
@@ -14,7 +15,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
   final emailController = TextEditingController();
   final senhaController = TextEditingController();
 
-  void cadastrar() {
+  void cadastrar() async {
 
 if (
 nomeController.text.isEmpty ||
@@ -30,12 +31,10 @@ content: Text('Preencha todos os campos'),
 return;
 }
 
-usuarios.add({
-'nome': nomeController.text,
-'email': emailController.text,
-'senha': senhaController.text,
-});
-
+await FirebaseAuth.instance.createUserWithEmailAndPassword(
+  email: emailController.text.trim(),
+  password: senhaController.text.trim(),
+);
 Navigator.push( 
 context,
 MaterialPageRoute(
