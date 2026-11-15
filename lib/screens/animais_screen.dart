@@ -355,6 +355,14 @@ builder: (context) => CadastroAnimalScreen(animal: {
 
 ),
  onLongPress: () async {
+  if (FirebaseAuth.instance.currentUser?.email != 'admin@ong.com') {
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('Apenas administradores podem excluir animais.'),
+    ),
+  );
+  return;
+}
   await showDialog(
     context: context,
     builder: (context) => AlertDialog(
