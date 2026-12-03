@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:typed_data';
 import 'animais_screen.dart';
+import 'dart:convert';
 class CadastroAnimalScreen extends StatefulWidget {
 
 final dynamic animal;
@@ -26,7 +27,7 @@ class _CadastroAnimalScreenState
   final porteController = TextEditingController();
   final descricaoController = TextEditingController();
 
-  File? imagemAnimal;
+  Uint8List? imagemAnimal;
 
 final ImagePicker picker = ImagePicker();
  @override
@@ -51,23 +52,26 @@ widget.animal['descricao'] ?? '';
 
 }
 Future<void> escolherImagem() async {
-  final XFile? imagem =
-      await picker.pickImage(
-    source: ImageSource.gallery,
-  );
-
+ final XFile? imagem = await picker.pickImage(
+  source: ImageSource.gallery,
+  imageQuality: 50,
+  maxWidth: 512,
+  maxHeight: 512,
+);
   if (imagem != null) {
+    final bytes = await imagem.readAsBytes();
+
     setState(() {
-      imagemAnimal =
-          File(imagem.path);
+      imagemAnimal = bytes;
     });
   }
 }
+
   @override
   Widget build(BuildContext context) {
     final usuario = FirebaseAuth.instance.currentUser;
 
-final admin = usuario?.email == 'admin@ong.com';
+final bool admin = usuario?.uid =='AAmOSaqwN9QThXn6Dy931joQpI42';
 
 if (!admin) {
   return Scaffold(
@@ -98,7 +102,7 @@ if (!admin) {
 const SizedBox(height: 10),
 
 if (imagemAnimal != null)
-  Image.file(
+  Image.memory(
     imagemAnimal!,
     height: 150,
   ),
@@ -140,6 +144,7 @@ if (imagemAnimal != null)
 
             ElevatedButton(
               onPressed: () async {
+                
                 if (
   nomeController.text.trim().isEmpty ||
   idadeController.text.trim().isEmpty ||
@@ -154,6 +159,9 @@ if (imagemAnimal != null)
 
   return;
 }
+final fotoBase64 = imagemAnimal != null
+    ? base64Encode(imagemAnimal!)
+    : widget.animal?['foto'];
       if (widget.animal != null) {
      try {
   await FirebaseFirestore.instance
@@ -164,7 +172,7 @@ if (imagemAnimal != null)
     'idade': idadeController.text,
     'porte': porteController.text,
     'descricao': descricaoController.text,
-    'foto': imagemAnimal?.path,
+    'foto': fotoBase64,
   });
 print('SALVOU');
 print(FirebaseAuth.instance.currentUser?.email);
@@ -195,7 +203,7 @@ await FirebaseFirestore.instance
 'idade': idadeController.text,
 'porte': porteController.text,
 'descricao': descricaoController.text,
-'foto': imagemAnimal?.path,
+'foto': fotoBase64,
 
 });
 
@@ -209,7 +217,7 @@ await FirebaseFirestore.instance
     'idade': idadeController.text,
     'porte': porteController.text,
     'descricao': descricaoController.text,
-    'foto': imagemAnimal?.path,
+    'foto': fotoBase64,
   },
 );
 

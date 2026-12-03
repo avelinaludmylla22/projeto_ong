@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 
 class DetalhesScreen extends StatelessWidget {
@@ -34,7 +34,7 @@ radius: 80,
 backgroundImage:
 foto != null &&
 foto.toString().trim().isNotEmpty
-? FileImage(File(foto))
+? MemoryImage(base64Decode(foto.toString()))
 : null,
 
 child:

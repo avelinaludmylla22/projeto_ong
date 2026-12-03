@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -18,6 +19,7 @@ class AnimaisScreen extends StatefulWidget {
 class _AnimaisScreenState extends State<AnimaisScreen> {
   String pesquisa= '';
   Widget build(BuildContext context) {
+    debugPrint('UID LOGADO: ${FirebaseAuth.instance.currentUser?.uid}');
     return Scaffold(
       appBar: AppBar(
   title: const Text('Animais'),
@@ -121,8 +123,8 @@ child: Icon(Icons.pets),
 
 return CircleAvatar(
 radius: 30,
-backgroundImage: FileImage(
-File(foto),
+backgroundImage: MemoryImage(
+base64Decode(foto.toString()),
 ),
 );
 },
@@ -183,12 +185,9 @@ animal['foto']
 .toString()
 .isNotEmpty)
 
-? FileImage(
-File(
-animal['foto'],
-),
-)
-
+? MemoryImage(
+    base64Decode(animal['foto'].toString()),
+  )
 : null,
 
 child:
@@ -355,7 +354,7 @@ builder: (context) => CadastroAnimalScreen(animal: {
 
 ),
  onLongPress: () async {
-  if (FirebaseAuth.instance.currentUser?.email != 'admin@ong.com') {
+  if (FirebaseAuth.instance.currentUser?.uid != 'AAmOSaqwN9QThXn6Dy931joQpI42') {
   ScaffoldMessenger.of(context).showSnackBar(
     const SnackBar(
       content: Text('Apenas administradores podem excluir animais.'),
@@ -400,7 +399,7 @@ builder: (context) => CadastroAnimalScreen(animal: {
 ], // fecha children
 ), // fecha Column
 floatingActionButton:
-FirebaseAuth.instance.currentUser?.email == 'admin@ong.com'
+FirebaseAuth.instance.currentUser?.uid == 'AAmOSaqwN9QThXn6Dy931joQpI42'
 ? FloatingActionButton(
 onPressed: () {
 Navigator.push(
